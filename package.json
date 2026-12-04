@@ -1,0 +1,38 @@
+{
+  "name": "astrolabe",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @astrolabe/web dev",
+    "dev:phone": "pnpm --filter @astrolabe/web dev:phone",
+    "build": "pnpm --filter @astrolabe/web build",
+    "preview": "pnpm --filter @astrolabe/web preview",
+    "check": "pnpm -r check",
+    "lint": "eslint .",
+    "lint:deps": "depcruise packages apps --config .dependency-cruiser.cjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "pnpm --filter @astrolabe/web test:e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.4",
+    "dependency-cruiser": "18.9.0",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
+    "eslint-plugin-svelte": "3.24.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "prettier-plugin-svelte": "4.2.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

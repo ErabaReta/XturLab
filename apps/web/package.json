@@ -1,0 +1,28 @@
+{
+  "name": "@astrolabe/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "dev:phone": "ASTROLABE_HTTPS=1 vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && tsc -p tsconfig.node.json",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "svelte": "5.60.2",
+    "three": "0.187.0",
+    "valibot": "1.6.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/three": "0.187.0",
+    "@vitejs/plugin-basic-ssl": "2.3.0",
+    "svelte-check": "4.7.9",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.1"
+  }
+}

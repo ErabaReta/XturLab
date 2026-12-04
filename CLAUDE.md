@@ -8,7 +8,7 @@ Priorities, in order: **correct astronomy → smooth on cheap phones → clean, 
 
 ## Stack (do not change without asking)
 
-- **Vite + TypeScript** (strict). Package manager: **pnpm** (workspaces).
+- **Vite + TypeScript** (strict). Package manager: **pnpm** (workspaces). TypeScript is pinned to **6.0.x** until `typescript-eslint` and `svelte-check` support TypeScript 7.
 - **Svelte 5** for UI. Use **runes only** (`$state`, `$derived`, `$effect`, `$props`). No Svelte 4 syntax (`export let`, `$:`, writable stores as the default).
 - **Tailwind CSS v4** (`@tailwindcss/vite`, CSS-first config). No other CSS framework.
 - **Three.js** for rendering, only inside `render/three/`.
@@ -46,7 +46,7 @@ astrolabe/
             ├── main.ts
             ├── app/           # wiring only: creates core, renderer, input, mounts UI, runs the loop
             ├── render/
-            │   ├── Renderer.ts        # the interface
+            │   ├── renderer.ts        # the interface
             │   └── three/             # ThreeRenderer + its shaders/helpers
             ├── input/         # CameraController interface + SensorController, DragController, XRController
             ├── platform/      # the ONLY place touching browser APIs (geolocation, orientation, permissions, storage, network)
@@ -76,18 +76,19 @@ Keep files under about 300 lines. Split by responsibility when they grow.
 Allowed dependency directions:
 
 ```
-ui ──► app/state     render ──► @core (types)     input ──► @core (types), platform
-app ──► everything (wiring)     workers ──► @core     @core ──► nothing app-specific
+ui ──► ui/state, i18n, @core (types + pure helpers)     render ──► @core (types)
+input ──► @core, platform     platform ──► @core (types)     workers ──► @core
+app ──► everything (wiring)   @core ──► nothing app-specific
 ```
 
 - `@core` never imports `three`, `svelte`, DOM or `window`. It must run in a Web Worker and in Node.
 - `render/` never imports `ui/` or `input/`. It receives `SkyObject[]` and `CameraState` and draws them. Nothing else.
 - `input/` outputs a `CameraState`. It never imports Three.js.
-- `ui/` never imports `three` or `render/`, and **never receives per-frame data** (camera direction, positions). The UI only reads slow state: selection, settings, search, status.
+- `ui/` never imports `three`, `render/`, `input/`, `platform/` or `app/`. What the UI can *do* arrives as an `actions` prop from `app/`. The UI **never receives per-frame data** (camera direction, positions). The UI only reads slow state: selection, settings, search, status.
 - Browser APIs (`navigator.*`, `DeviceOrientationEvent`, `localStorage`, `fetch`) are used **only** in `platform/`. Wrappers return results, never throw:
   `type Result<T> = { ok: true; value: T } | { ok: false; reason: string }`.
 - Third-party libraries sit behind our own interfaces so they can be replaced: Three.js → `Renderer`, astronomy-engine → `Ephemeris`, satellite.js → `SatellitePropagator`. Keep these interfaces **small**. Add methods only when a real feature needs them.
-- Enforce the rules with `dependency-cruiser` in CI (`pnpm lint:deps`).
+- Enforce the rules with `dependency-cruiser` in CI (`pnpm lint:deps`). ESLint also bans `Date.now()` / `new Date()` outside `platform/`, and browser globals in `@core`.
 
 ---
 
@@ -100,10 +101,11 @@ The audience trusts this app. A wrong position is worse than a missing feature.
 - Frames are explicit types (`Horizontal`, `Equatorial`, `Ecliptic`, `Eci`), not anonymous `[x, y, z]`.
 - Correct the compass for **magnetic declination** (magnetic → true north).
 - **Time and location are app state, not direct reads.** Never call `Date.now()` / `new Date()` or read GPS directly in `@core`, `render/`, `input/` or `ui/`. Everything reads two state objects:
-  - `SimClock`: `{ simEpochUtc, timeRate }` (1 = real time, 0 = paused). Defaults to real time.
+  - `SimClock`: `{ simEpochUtcMs, realEpochUtcMs, timeRate }` (1 = real time, 0 = paused). Sim time = `simEpochUtcMs + (realNow − realEpochUtcMs) × timeRate`, via `simTimeUtcMs()`. Defaults to real time.
   - `Observer`: `{ latRad, lonRad, altKm, source: 'gps' | 'manual' | 'session' }`. Defaults to the device location.
   Only `platform/` reads the real clock and GPS and writes them into this state. This keeps the time slider, manual city picker, "sky from elsewhere", tests with fixed location/time, and future multiplayer (a GM controlling time and teleporting people) as simple state changes.
 - Filter GPS jitter in `platform/`: update `Observer` only when the position changes meaningfully (≈ 1 km). Small changes make no visible difference to the sky.
+- **Refraction:** `Ephemeris` returns *airless* apparent topocentric positions (tested against JPL Horizons `APPARENT=AIRLESS`). `buildScene()` then applies standard refraction (Sæmundsson, Meeus eq. 16.4) so the sky matches what the eye sees.
 - Never invent constants or formulas. Every constant has a source in a comment (IAU, USNO, JPL, Meeus *Astronomical Algorithms*).
 - Every `@core` function that outputs a position has a test against a reference value (JPL Horizons or Stellarium), with the tolerance and the reference source in the test.
 - If unsure about an astronomical fact, **say so and ask**. Do not guess.
@@ -208,7 +210,9 @@ Anything sent to a browser can be copied. Don't fight that with heavy obfuscatio
 ## Commands
 
 ```
-pnpm dev          # start the web app
+pnpm dev          # start the web app (http, also on the LAN)
+pnpm dev:phone    # same over self-signed https: needed for GPS (and sensors) on a phone
+pnpm format       # prettier
 pnpm build        # production build
 pnpm check        # svelte-check + tsc
 pnpm lint         # eslint

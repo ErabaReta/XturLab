@@ -1,0 +1,11 @@
+packages:
+  - packages/*
+  - apps/*
+
+# pnpm blocks dependency install scripts by default; only these may run them.
+minimumReleaseAgeExclude:
+  - svelte@5.60.2
+  - valibot@1.6.0
+
+onlyBuiltDependencies:
+  - esbuild
