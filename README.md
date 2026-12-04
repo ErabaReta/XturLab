@@ -3,6 +3,8 @@
 A web sky app: where the Sun, Moon, planets, stars and satellites are from where you stand,
 through walls, clouds and the ground. See [CLAUDE.md](CLAUDE.md) for architecture and rules.
 
+Run `make` to list shortcuts (`make dev`, `make phone`, `make verify`, …), or use pnpm directly:
+
 ```sh
 pnpm install
 pnpm dev          # http://localhost:5173

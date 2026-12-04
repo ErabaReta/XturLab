@@ -202,12 +202,14 @@ Anything sent to a browser can be copied. Don't fight that with heavy obfuscatio
 ## How to work in this repo (instructions for Claude)
 
 - Work in **small steps**: one feature per change, and the app stays runnable after each one.
-- Before saying a task is done, run: `pnpm check && pnpm lint && pnpm test && pnpm build`.
+- Before saying a task is done, run: `pnpm check && pnpm lint && pnpm lint:deps && pnpm test && pnpm build` (or `make verify`).
 - Don't add dependencies, change the stack, or change the architecture rules or public interfaces without asking first.
 - Prefer simple, readable code over clever code. Comment the *why*, not the *what*.
 - When a convention changes, update this file in the same change.
 
 ## Commands
+
+Each has a `make` shortcut (`make` lists them; `make verify` runs all checks).
 
 ```
 pnpm dev          # start the web app (http, also on the LAN)
